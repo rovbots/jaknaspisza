@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JakNasPisza — Globalny Monitor Mediów i Sentymentu o Polsce</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            crimson: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#DC143C', // Polish National Crimson
+              700: '#be123c',
+              900: '#881337',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle editorial intelligence styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(220, 20, 60, 0.6);
+    }
+
+    @keyframes slideInTop {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-ingest {
+      animation: slideInTop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-[#DC143C] selection:text-white">
+
+  <!-- Top Navigation & Global Controls -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#0b101b]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-b from-white to-slate-100 dark:from-slate-100 dark:to-slate-200 border border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden">
+          <!-- Stylized Polish Bicolor Emblem -->
+          <div class="absolute inset-x-0 top-0 h-1/2 bg-white"></div>
+          <div class="absolute inset-x-0 bottom-0 h-1/2 bg-[#DC143C]"></div>
+          <span class="relative z-10 font-mono font-extrabold text-xs tracking-tighter text-slate-900 bg-white/90 px-1 rounded shadow-xs">PL</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">
+              JakNas<span class="text-[#DC143C]">Pisza</span>
+            </h1>
+            <span id="liveBadgeText" class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#DC143C]/10 text-[#DC143C] border border-[#DC143C]/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#DC143C] live-dot"></span>
+              <span data-i18n="livePipeline">LIVE PIPELINE</span>
+            </span>
+          </div>
+          <p data-i18n="subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 hidden lg:block">
+            Globalny agregator Top-10 mediów każdego kraju &bull; Analiza tematów i sentymentu
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Prominent Language Switcher (PL / EN) -->
+        <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800/95 p-1 border border-slate-200 dark:border-slate-700/90 shadow-xs" role="group" aria-label="Language Switcher">
+          <button id="langPlBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1 bg-[#DC143C] text-white shadow-xs">
+            <span>🇵🇱</span>
+            <span>PL</span>
+          </button>
+          <button id="langEnBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <span>🇬🇧</span>
+            <span>EN</span>
+          </button>
+        </div>
+
+        <!-- Simulate Live Ingestion Button -->
+        <button id="simulateBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#DC143C] hover:bg-[#be123c] active:scale-[0.98] shadow-md shadow-[#DC143C]/20 transition-all cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span data-i18n="simulateBtn">Symuluj napływ</span>
+        </button>
+
+        <!-- Architecture / Schema Drawer Toggle -->
+        <button id="openSchemaBtn" type="button" title="Pipeline & SQL Schema" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition-colors cursor-pointer">
+          <svg class="w-4 h-4 text-[#DC143C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+          <span data-i18n="schemaBtn">Schemat SQL</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" type="button" aria-label="Toggle Dark or Light Mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition-colors cursor-pointer">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner for Live Ingestions -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Dashboard Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Active Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl px-4 py-3 shadow-xs">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span data-i18n="activeScope" class="font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">Aktywny zakres:</span>
+        <span id="activeCountryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+          🌍 Świat (142 kraje)
+        </span>
+        <span id="activeTopicBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+          🏷️ Wszystkie tematy
+        </span>
+        <button id="resetFiltersBtn" type="button" data-i18n="resetFilters" class="hidden text-[#DC143C] hover:underline font-semibold ml-1 cursor-pointer">
+          Resetuj filtry
+        </button>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+        <span data-i18n="lastSync">Ostatnia synchr.:</span>
+        <span id="lastSyncTime" class="text-slate-800 dark:text-slate-200 font-semibold">Przed chwilą</span>
+        <span class="hidden sm:inline">&bull; <span data-i18n="top10Filter">Filtr Top-10 mediów:</span> <strong class="text-emerald-500">ON</strong></span>
+      </div>
+    </div>
+
+    <!-- 1. Top KPI Summary Cards -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Articles Today -->
+      <div class="bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span data-i18n="kpi1Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Artykuły dzisiaj</span>
+          <span class="p-2 rounded-xl bg-[#DC143C]/10 text-[#DC143C]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2.5">
+          <span id="kpiTotalArticles" class="text-3xl font-extrabold font-mono tracking-tight">1,842</span>
+          <span id="kpiArticlesDelta" class="text-xs font-mono font-semibold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">+12.4%</span>
+        </div>
+        <p id="kpiCountriesSub" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          W <strong class="text-slate-700 dark:text-slate-200">142 krajach</strong> &bull; Tylko Top-10 tytułów
+        </p>
+      </div>
+
+      <!-- KPI 2: Global Average Sentiment -->
+      <div class="bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span data-i18n="kpi2Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Średni sentyment</span>
+          <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2.5">
+          <span id="kpiAvgSentiment" class="text-3xl font-extrabold font-mono tracking-tight text-emerald-500">+0.28</span>
+          <span id="kpiPositiveShare" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">64% Pozytywnych</span>
+        </div>
+        <div class="mt-2.5 w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden flex">
+          <div id="sentimentBarPos" class="bg-emerald-500 h-full transition-all duration-300" style="width: 64%"></div>
+          <div id="sentimentBarNeu" class="bg-slate-400 dark:bg-slate-600 h-full transition-all duration-300" style="width: 21%"></div>
+          <div id="sentimentBarNeg" class="bg-rose-500 h-full transition-all duration-300" style="width: 15%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Top Trending Topic -->
+      <div class="bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span data-i18n="kpi3Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wiodący temat</span>
+          <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiTopTopic" class="text-lg font-bold tracking-tight truncate">Geopolityka i Obronność</div>
+          <p id="kpiTopTopicSub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <span class="font-mono font-semibold text-indigo-400">38.4%</span> udziału &bull; Wschodnia flanka NATO
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI 4: Most Active Country -->
+      <div class="bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-xs">
+        <div class="flex items-center justify-between">
+          <span data-i18n="kpi4Label" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Najaktywniejszy kraj</span>
+          <span class="p-2 rounded-xl bg-amber-500/10 text-amber-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiTopCountry" class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <span>🇩🇪 Niemcy</span>
+            <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">184 art.</span>
+          </div>
+          <p id="kpiTopCountrySub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            10/10 głównych redakcji &bull; Sentyment <span class="font-mono text-emerald-500 font-semibold">+0.21</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Main Analytics Grid: Time-Series Chart (Left 7 cols) + Country Sentiment Matrix (Right 5 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Running Time-Series Sentiment & Volume Chart -->
+      <div class="lg:col-span-7 bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 data-i18n="chartTitle" class="text-base sm:text-lg font-bold tracking-tight">Dynamika Sentymentu i Liczby Publikacji</h2>
+            </div>
+            <p id="chartSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Kroczący dzienny indeks sentymentu (-1.0 do +1.0) oraz wolumen artykułów z Top-10 mediów
+            </p>
+          </div>
+
+          <!-- Timeframe Selector Pills -->
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/90 p-1 border border-slate-200 dark:border-slate-700/80" role="group" aria-label="Timeframe Selector">
+            <button type="button" data-timeframe="7D" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">7D</button>
+            <button type="button" data-timeframe="14D" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-white dark:bg-[#0f1624] text-[#DC143C] shadow-xs transition-all cursor-pointer">14D</button>
+            <button type="button" data-timeframe="30D" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">30D</button>
+          </div>
+        </div>
+
+        <!-- Legend & Hover Readout -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800/80 text-xs">
+          <div class="flex items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+              <span class="w-3 h-0.5 bg-[#DC143C] inline-block rounded-full"></span>
+              <span data-i18n="legendSentiment">Indeks Sentymentu</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+              <span class="w-2.5 h-2.5 rounded-xs bg-slate-300 dark:bg-slate-700 inline-block"></span>
+              <span data-i18n="legendVolume">Dzienne artykuły</span>
+            </span>
+          </div>
+          <div id="chartHoverReadout" data-i18n="hoverHint" class="font-mono text-xs text-slate-500 dark:text-slate-400">
+            Najedź na punkt, aby zobaczyć dane dnia
+          </div>
+        </div>
+
+        <!-- Interactive SVG Time-Series Chart Container -->
+        <div class="relative w-full h-64 sm:h-72 select-none" id="timeSeriesWrapper">
+          <svg id="timeSeriesSvg" class="w-full h-full overflow-visible" preserveAspectRatio="none"></svg>
+        </div>
+
+        <!-- Topic Distribution Breakdown & Filter Pills -->
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <span data-i18n="topicDistLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Rozkład tematów (Kliknij, aby filtrować)
+            </span>
+            <span class="text-[11px] font-mono text-slate-400">LLM Taxonomy v2.4</span>
+          </div>
+          <div id="topicPillsContainer" class="flex flex-wrap gap-2">
+            <!-- Dynamically populated topic pills -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Global Sentiment & Volume Country Matrix -->
+      <div class="lg:col-span-5 bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 data-i18n="countryMatrixTitle" class="text-base sm:text-lg font-bold tracking-tight">Sentyment wg Krajów</h2>
+            <p data-i18n="countryMatrixSub" class="text-xs text-slate-500 dark:text-slate-400">Wybierz kraj, aby zawęzić do jego Top-10 tytułów</p>
+          </div>
+          <button type="button" id="selectGlobalBtn" data-i18n="allGlobalBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#DC143C] text-white shadow-xs transition-colors cursor-pointer">
+            🌍 Cały świat
+          </button>
+        </div>
+
+        <!-- Search / Filter Country Input -->
+        <div class="relative mb-3">
+          <input id="countrySearchInput" type="text" placeholder="Szukaj kraju (np. Niemcy, Japonia, USA)..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-[#DC143C] transition-colors" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <!-- Scale Legend -->
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-2 pb-2 border-b border-slate-100 dark:border-slate-800/80">
+          <span data-i18n="colCountry">KRAJ (TOP 10 REDAKCJI)</span>
+          <span data-i18n="colSentiment">SENTYMENT (-1 DO +1)</span>
+        </div>
+
+        <!-- Scrollable Country List -->
+        <div id="countryMatrixList" class="mt-2 space-y-1.5 overflow-y-auto max-h-[360px] pr-1">
+          <!-- Dynamically populated country rows -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. Live Aggregated Feed Section -->
+    <section aria-label="Live Aggregated Feed" class="bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 data-i18n="feedTitle" class="text-base sm:text-lg font-bold tracking-tight">Strumień Artykułów z Top-10 Mediów Świata</h2>
+            <span id="feedCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              10 artykułów
+            </span>
+          </div>
+          <p data-i18n="feedSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Tłumaczone na żywo nagłówki oraz analiza sentymentu wobec Polski z 10 najpopularniejszych tytułów każdego kraju
+          </p>
+        </div>
+
+        <!-- Sentiment Filter & Headline Search -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="sentimentFilterSelect" aria-label="Filter by Sentiment" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-[#DC143C] cursor-pointer">
+            <option value="all">Wszystkie sentymenty</option>
+            <option value="positive">Pozytywny (&ge; +0.15)</option>
+            <option value="neutral">Neutralny (-0.14 do +0.14)</option>
+            <option value="negative">Negatywny (&le; -0.15)</option>
+          </select>
+
+          <input id="feedSearchInput" type="text" placeholder="Szukaj w nagłówkach lub mediach..." class="px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-[#DC143C] w-48 sm:w-56" />
+        </div>
+      </div>
+
+      <!-- Articles Grid -->
+      <div id="articlesFeedGrid" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Dynamically populated article cards -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyFeedState" class="hidden py-12 text-center">
+        <p data-i18n="emptyStateText" class="text-sm font-semibold text-slate-600 dark:text-slate-300">Brak artykułów spełniających wybrane kryteria filtrowania.</p>
+        <button type="button" id="emptyResetBtn" data-i18n="clearAllFilters" class="mt-2 px-4 py-2 rounded-xl text-xs font-semibold bg-[#DC143C] text-white cursor-pointer">
+          Wyczyść wszystkie filtry
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Architecture & PostgreSQL Schema Blueprint -->
+  <div id="schemaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#DC143C]"></span>
+          <h3 data-i18n="modalTitle" class="font-bold text-base">JakNasPisza — Architektura Pobierania Danych i Schemat PostgreSQL</h3>
+        </div>
+        <button id="closeSchemaBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs">
+        <p id="modalDesc" class="text-slate-600 dark:text-slate-300 leading-relaxed">
+          Aby śledzić <strong>Top 10 tytułów prasowych w ~195 krajach</strong> bez duplikatów agencyjnych, JakNasPisza wykorzystuje 3-etapowy potok przetwarzania:
+          <strong>(1)</strong> Workery GDELT + RSS z białą listą domen odpytujące lokalne nazwy Polski (<em>Polska, Polen, Pologne, Polonia, Польша, 波兰, ポーランド</em>),
+          <strong>(2)</strong> Deduplikację wektorową (<code>pgvector</code>), oraz
+          <strong>(3)</strong> Jednoprzebiegową ekstrakcję LLM tłumaczącą nagłówki na polski i angielski oraz oceniającą sentyment wobec Polski.
+        </p>
+        <div class="relative">
+          <button id="copySqlBtn" type="button" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-[11px] border border-slate-700 cursor-pointer">
+            Copy SQL
+          </button>
+          <pre id="sqlCodeBlock" class="p-4 rounded-xl bg-slate-950 text-slate-200 font-mono text-[11px] overflow-x-auto leading-relaxed border border-slate-800"><code>-- Enable TimescaleDB &amp; pgvector extensions
+CREATE EXTENSION IF NOT EXISTS timescaledb;
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- 1. Curated Top-10 Outlets per Country (Ranked by Similarweb / Traffic)
+CREATE TABLE outlets (
+    outlet_id       SERIAL PRIMARY KEY,
+    country_code    CHAR(2) NOT NULL,           -- ISO 3166-1 alpha-2 ('DE', 'US', 'UA')
+    country_name    TEXT NOT NULL,
+    domain          TEXT UNIQUE NOT NULL,       -- e.g., 'spiegel.de', 'nytimes.com'
+    outlet_name     TEXT NOT NULL,
+    national_rank   SMALLINT CHECK (national_rank BETWEEN 1 AND 10),
+    language_code   VARCHAR(10) NOT NULL
+);
+
+-- 2. Enriched Articles Table (Hypertable partitioned by published_at)
+CREATE TABLE articles (
+    article_id          UUID DEFAULT gen_random_uuid(),
+    outlet_id           INT REFERENCES outlets(outlet_id),
+    published_at        TIMESTAMPTZ NOT NULL,
+    url                 TEXT NOT NULL,
+    original_headline   TEXT NOT NULL,
+    polish_headline     TEXT NOT NULL,
+    english_headline    TEXT NOT NULL,
+    topic               VARCHAR(64) NOT NULL,   -- Standardized 5-topic taxonomy
+    poland_sentiment    NUMERIC(4,3) CHECK (poland_sentiment BETWEEN -1.0 AND 1.0),
+    confidence_score    NUMERIC(3,2),
+    embedding           vector(1024),           -- multilingual-e5-large for wire dedup
+    PRIMARY KEY (article_id, published_at)
+);
+
+SELECT create_hypertable('articles', 'published_at');
+
+-- 3. Continuous Aggregate for Real-Time Running Country &amp; Topic Analytics
+CREATE MATERIALIZED VIEW daily_country_sentiment
+WITH (timescaledb.continuous) AS
+SELECT
+    time_bucket('1 day', published_at) AS bucket,
+    o.country_code,
+    a.topic,
+    COUNT(*) AS article_count,
+    AVG(a.poland_sentiment) AS avg_sentiment,
+    COUNT(*) FILTER (WHERE a.poland_sentiment >= 0.15) AS positive_count
+FROM articles a
+JOIN outlets o ON a.outlet_id = o.outlet_id
+GROUP BY bucket, o.country_code, a.topic;</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Bilingual Data -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. UI TRANSLATION DICTIONARY (PL / EN)
+      // =========================================================================
+      const I18N = {
+        pl: {
+          pageTitle: 'JakNasPisza — Globalny Monitor Mediów i Sentymentu o Polsce',
+          livePipeline: 'NA ŻYWO',
+          subtitle: 'Globalny agregator Top-10 mediów każdego kraju • Analiza tematów i sentymentu',
+          simulateBtn: 'Symuluj napływ',
+          schemaBtn: 'Schemat SQL',
+          activeScope: 'Aktywny zakres:',
+          globalScope: '🌍 Świat (142 kraje)',
+          allTopicsScope: '🏷️ Wszystkie tematy',
+          resetFilters: 'Resetuj filtry',
+          lastSync: 'Ostatnia synchr.:',
+          justNow: 'Przed chwilą',
+          top10Filter: 'Filtr Top-10 mediów:',
+          kpi1Label: 'Artykuły dzisiaj',
+          kpi1SubGlobal: 'W <strong class="text-slate-700 dark:text-slate-200">142 krajach</strong> &bull; Tylko Top-10 tytułów',
+          kpi2Label: 'Średni sentyment',
+          positiveSuffix: 'Pozytywnych',
+          kpi3Label: 'Wiodący temat',
+          kpi3SubSuffix: 'udziału w publikacjach &bull; Zweryfikowane NLP',
+          kpi4Label: 'Najaktywniejszy kraj',
+          artsUnit: 'art.',
+          topOutletsReporting: 'głównych redakcji &bull; Sentyment',
+          chartTitle: 'Dynamika Sentymentu i Liczby Publikacji',
+          legendSentiment: 'Indeks Sentymentu',
+          legendVolume: 'Dzienne artykuły',
+          hoverHint: 'Najedź na punkt, aby zobaczyć dane dnia',
+          topicDistLabel: 'Rozkład tematów (Kliknij, aby filtrować)',
+          allTopicsPill: 'Wszystkie tematy (100%)',
+          countryMatrixTitle: 'Sentyment wg Krajów',
+          countryMatrixSub: 'Wybierz kraj, aby zawęzić do jego Top-10 tytułów',
+          allGlobalBtn: '🌍 Cały świat',
+          countrySearchPlaceholder: 'Szukaj kraju (np. Niemcy, Japonia, USA)...',
+          colCountry: 'KRAJ (TOP 10 REDAKCJI)',
+          colSentiment: 'SENTYMENT (-1 DO +1)',
+          feedTitle: 'Strumień Artykułów z Top-10 Mediów Świata',
+          feedSub: 'Tłumaczone na żywo nagłówki oraz analiza sentymentu wobec Polski z 10 najpopularniejszych tytułów każdego kraju',
+          sentimentAll: 'Wszystkie sentymenty',
+          sentimentPos: 'Pozytywny (≥ +0.15)',
+          sentimentNeu: 'Neutralny (-0.14 do +0.14)',
+          sentimentNeg: 'Negatywny (≤ -0.15)',
+          feedSearchPlaceholder: 'Szukaj w nagłówkach lub mediach...',
+          emptyStateText: 'Brak artykułów spełniających wybrane kryteria filtrowania.',
+          clearAllFilters: 'Wyczyść wszystkie filtry',
+          originalLabel: 'Oryginał',
+          translatedLabel: 'Tłumaczenie PL',
+          entityLabel: 'Podmiot: <strong class="text-slate-600 dark:text-slate-300">Polska</strong>',
+          inCountryPrefix: 'w',
+          toastTitle: 'Nowy artykuł z Top-10 mediów',
+          modalTitle: 'JakNasPisza — Architektura Pobierania Danych i Schemat PostgreSQL',
+          modalDesc: 'Aby śledzić <strong>Top 10 tytułów prasowych w ~195 krajach</strong> bez duplikatów agencyjnych, JakNasPisza wykorzystuje 3-etapowy potok przetwarzania: <strong>(1)</strong> Workery GDELT + RSS z białą listą domen odpytujące lokalne nazwy Polski (<em>Polska, Polen, Pologne, Polonia, Польша, 波兰, ポーランド</em>), <strong>(2)</strong> Deduplikację wektorową (<code>pgvector</code>), oraz <strong>(3)</strong> Jednoprzebiegową ekstrakcję LLM tłumaczącą nagłówki na polski i angielski oraz oceniającą sentyment wobec Polski.',
+          articleWordSingular: 'artykuł',
+          articleWordFew: 'artykuły',
+          articleWordMany: 'artykułów',
+          outletsActiveWord: 'aktywnych redakcji Top-10',
+          chartSubPrefix: 'Kroczący indeks sentymentu (-1.0 do +1.0) i wolumen dla:'
+        },
+        en: {
+          pageTitle: 'JakNasPisza — Global Media Intelligence & Sentiment Tracker on Poland',
+          livePipeline: 'LIVE PIPELINE',
+          subtitle: 'Global Top-10 outlet aggregator for every country • Topic & sentiment analytics',
+          simulateBtn: 'Simulate Live Ingestion',
+          schemaBtn: 'Pipeline & Schema',
+          activeScope: 'Active Scope:',
+          globalScope: '🌍 Global (142 Countries)',
+          allTopicsScope: '🏷️ All Topics',
+          resetFilters: 'Reset filters',
+          lastSync: 'Last sync:',
+          justNow: 'Just now',
+          top10Filter: 'Top-10 Outlet Filter:',
+          kpi1Label: 'Total Articles Today',
+          kpi1SubGlobal: 'Across <strong class="text-slate-700 dark:text-slate-200">142 countries</strong> &bull; Top-10 outlets only',
+          kpi2Label: 'Avg. Sentiment Score',
+          positiveSuffix: 'Positive',
+          kpi3Label: 'Top Trending Topic',
+          kpi3SubSuffix: 'of coverage share &bull; Verified NLP',
+          kpi4Label: 'Most Active Country',
+          artsUnit: 'arts',
+          topOutletsReporting: 'top outlets reporting &bull; Sentiment',
+          chartTitle: 'Running Sentiment & Coverage Velocity',
+          legendSentiment: 'Sentiment Index',
+          legendVolume: 'Daily Articles',
+          hoverHint: 'Hover points to inspect daily metrics',
+          topicDistLabel: 'Topic Distribution (Click to filter feed & metrics)',
+          allTopicsPill: 'All Topics (100%)',
+          countryMatrixTitle: 'Country Sentiment Matrix',
+          countryMatrixSub: 'Select a country to isolate its top-10 outlets',
+          allGlobalBtn: '🌍 All Global',
+          countrySearchPlaceholder: 'Filter country (e.g. Germany, Japan, Ukraine)...',
+          colCountry: 'COUNTRY (TOP 10 OUTLETS)',
+          colSentiment: 'SENTIMENT (-1 TO +1)',
+          feedTitle: 'Live Top-10 National Outlet Feed',
+          feedSub: 'Real-time translated headlines & entity-targeted sentiment extracted from each nation’s 10 highest-traffic news titles',
+          sentimentAll: 'All Sentiments',
+          sentimentPos: 'Positive (≥ +0.15)',
+          sentimentNeu: 'Neutral (-0.14 to +0.14)',
+          sentimentNeg: 'Negative (≤ -0.15)',
+          feedSearchPlaceholder: 'Search headlines or outlets...',
+          emptyStateText: 'No articles match your current filter selection.',
+          clearAllFilters: 'Clear All Filters',
+          originalLabel: 'Original',
+          translatedLabel: 'EN Translation',
+          entityLabel: 'Entity: <strong class="text-slate-600 dark:text-slate-300">Poland</strong>',
+          inCountryPrefix: 'in',
+          toastTitle: 'New Top-10 Article Ingested',
+          modalTitle: 'JakNasPisza — Ingestion Architecture & PostgreSQL Schema',
+          modalDesc: 'To track the <strong>Top 10 news outlets across ~195 countries</strong> without syndication noise, JakNasPisza uses a 3-stage pipeline: <strong>(1)</strong> Domain-allowlisted GDELT + RSS workers querying localized aliases (<em>Polska, Polen, Pologne, Polonia, Польша, 波兰, ポーランド</em>), <strong>(2)</strong> Multilingual embedding deduplication (<code>pgvector</code>), and <strong>(3)</strong> Single-pass LLM structured extraction translating headlines into Polish & English with entity-targeted sentiment.',
+          articleWordSingular: 'article',
+          articleWordFew: 'articles',
+          articleWordMany: 'articles',
+          outletsActiveWord: 'top outlets active',
+          chartSubPrefix: 'Rolling sentiment index (-1.0 to +1.0) & volume for:'
+        }
+      };
+
+      // =========================================================================
+      // 2. BILINGUAL DATASETS (TOPICS, COUNTRIES, ARTICLES)
+      // =========================================================================
+      const TOPICS = [
+        { id: 'Geopolitics & Defense', label: { pl: 'Geopolityka i Obronność', en: 'Geopolitics & Defense' }, color: '#DC143C', share: 38.4 },
+        { id: 'Economy & Tech', label: { pl: 'Gospodarka i Technologie', en: 'Economy & Tech' }, color: '#10b981', share: 24.1 },
+        { id: 'EU Relations', label: { pl: 'Relacje z UE', en: 'EU Relations' }, color: '#3b82f6', share: 17.5 },
+        { id: 'Domestic Politics', label: { pl: 'Polityka Krajowa', en: 'Domestic Politics' }, color: '#f59e0b', share: 11.8 },
+        { id: 'Culture & Sports', label: { pl: 'Kultura i Sport', en: 'Culture & Sports' }, color: '#8b5cf6', share: 8.2 },
+      ];
+
+      const COUNTRIES = [
+        { code: 'DE', name: { pl: 'Niemcy', en: 'Germany' }, flag: '🇩🇪', articles: 184, sentiment: 0.21, activeOutlets: 10 },
+        { code: 'US', name: { pl: 'Stany Zjednoczone', en: 'United States' }, flag: '🇺🇸', articles: 162, sentiment: 0.34, activeOutlets: 10 },
+        { code: 'UA', name: { pl: 'Ukraina', en: 'Ukraine' }, flag: '🇺🇦', articles: 156, sentiment: 0.48, activeOutlets: 10 },
+        { code: 'GB', name: { pl: 'Wielka Brytania', en: 'United Kingdom' }, flag: '🇬🇧', articles: 138, sentiment: 0.29, activeOutlets: 10 },
+        { code: 'FR', name: { pl: 'Francja', en: 'France' }, flag: '🇫🇷', articles: 121, sentiment: 0.18, activeOutlets: 10 },
+        { code: 'LT', name: { pl: 'Litwa', en: 'Lithuania' }, flag: '🇱🇹', articles: 109, sentiment: 0.56, activeOutlets: 10 },
+        { code: 'KR', name: { pl: 'Korea Południowa', en: 'South Korea' }, flag: '🇰🇷', articles: 94, sentiment: 0.62, activeOutlets: 9 },
+        { code: 'JP', name: { pl: 'Japonia', en: 'Japan' }, flag: '🇯🇵', articles: 78, sentiment: 0.41, activeOutlets: 9 },
+        { code: 'IT', name: { pl: 'Włochy', en: 'Italy' }, flag: '🇮🇹', articles: 71, sentiment: 0.12, activeOutlets: 8 },
+        { code: 'BR', name: { pl: 'Brazylia', en: 'Brazil' }, flag: '🇧🇷', articles: 54, sentiment: 0.25, activeOutlets: 8 },
+        { code: 'HU', name: { pl: 'Węgry', en: 'Hungary' }, flag: '🇭🇺', articles: 67, sentiment: -0.24, activeOutlets: 9 },
+        { code: 'ES', name: { pl: 'Hiszpania', en: 'Spain' }, flag: '🇪🇸', articles: 63, sentiment: 0.31, activeOutlets: 8 },
+      ];
+
+      let ARTICLES = [
+        {
+          id: 'art-1',
+          countryCode: 'DE',
+          flag: '🇩🇪',
+          outlet: 'Der Spiegel',
+          outletRank: 2,
+          langTag: 'DE',
+          timeAgo: { pl: '6 min temu', en: '6m ago' },
+          topic: 'Geopolitics & Defense',
+          sentiment: 0.32,
+          url: 'https://www.spiegel.de/ausland/polen-baut-europas-groesste-landstreitmacht-an-der-nato-ostflanke-aus-a-94f1c8e2.html',
+          originalHeadline: 'Warschau baut Europas größte Landstreitmacht an der NATO-Ostflanke aus',
+          polishHeadline: 'Warszawa rozbudowuje największe w Europie wojska lądowe na wschodniej flance NATO',
+          englishHeadline: 'Warsaw expands Europe’s largest land force along NATO’s eastern flank',
+          summary: {
+            pl: 'Niemieccy analitycy ds. obronności podkreślają wydatki Polski na poziomie 4,7% PKB oraz szybką modernizację dywizji pancernych.',
+            en: 'German defense analysts highlight Poland’s 4.7% GDP defense commitment and rapid modernization of armored divisions.'
+          }
+        },
+        {
+          id: 'art-2',
+          countryCode: 'KR',
+          flag: '🇰🇷',
+          outlet: 'Chosun Ilbo',
+          outletRank: 1,
+          langTag: 'KO',
+          timeAgo: { pl: '14 min temu', en: '14m ago' },
+          topic: 'Economy & Tech',
+          sentiment: 0.74,
+          url: 'https://www.chosun.com/economy/industry-company/2026/11/27/korea-poland-defense-nuclear-tech-transfer/',
+          originalHeadline: '한국-폴란드 방산·원전 협력 가속화… 현지 기술 이전 본격 착수',
+          polishHeadline: 'Przyspieszenie współpracy obronnej i jądrowej Korea Płd.–Polska; rusza lokalny transfer technologii',
+          englishHeadline: 'South Korea–Poland defense and nuclear cooperation accelerates as local tech transfer begins',
+          summary: {
+            pl: 'Drugi etap kontraktów wykonawczych uruchamia lokalne linie produkcyjne w Poznaniu i Gdańsku dla zaawansowanych systemów przemysłowych.',
+            en: 'Second executive contract phase formalizes local manufacturing lines in Poznań and Gdańsk for next-gen industrial systems.'
+          }
+        },
+        {
+          id: 'art-3',
+          countryCode: 'US',
+          flag: '🇺🇸',
+          outlet: 'The New York Times',
+          outletRank: 1,
+          langTag: 'EN',
+          timeAgo: { pl: '22 min temu', en: '22m ago' },
+          topic: 'Economy & Tech',
+          sentiment: 0.45,
+          url: 'https://www.nytimes.com/2026/11/27/business/warsaw-poland-ai-cloud-engineering-hub.html',
+          originalHeadline: 'How Warsaw Became Central Europe’s Quiet AI and Cloud Engineering Hub',
+          polishHeadline: 'Jak Warszawa stała się cichym centrum inżynierii AI i chmury obliczeniowej w Europie Środkowej',
+          englishHeadline: 'How Warsaw Became Central Europe’s Quiet AI and Cloud Engineering Hub',
+          summary: {
+            pl: 'Międzynarodowe centra badawczo-rozwojowe oraz wykwalifikowani inżynierowie wynieśli polski eksport usług IT na rekordowy poziom.',
+            en: 'Multinational R&D centers and a deep STEM talent pool have propelled Poland’s tech exports to record highs.'
+          }
+        },
+        {
+          id: 'art-4',
+          countryCode: 'UA',
+          flag: '🇺🇦',
+          outlet: 'Ukrainska Pravda',
+          outletRank: 1,
+          langTag: 'UK',
+          timeAgo: { pl: '31 min temu', en: '31m ago' },
+          topic: 'Geopolitics & Defense',
+          sentiment: 0.58,
+          url: 'https://www.pravda.com.ua/news/2026/11/27/7489210/',
+          originalHeadline: 'Польща модернізує залізничні логістичні хаби на кордоні для прискорення транзиту',
+          polishHeadline: 'Polska modernizuje kolejowe huby logistyczne na granicy, aby przyspieszyć tranzyt towarowy',
+          englishHeadline: 'Poland modernizes cross-border rail logistics hubs to accelerate transit capacity',
+          summary: {
+            pl: 'Nowe zautomatyzowane terminale odpraw w Medyce i Dorohusku skracają czas odprawy celnej pociągów towarowych o blisko 40 procent.',
+            en: 'New automated customs terminals in Medyka and Dorohusk cut freight clearance times by nearly 40 percent.'
+          }
+        },
+        {
+          id: 'art-5',
+          countryCode: 'FR',
+          flag: '🇫🇷',
+          outlet: 'Le Monde',
+          outletRank: 1,
+          langTag: 'FR',
+          timeAgo: { pl: '45 min temu', en: '45m ago' },
+          topic: 'EU Relations',
+          sentiment: 0.19,
+          url: 'https://www.lemonde.fr/international/article/2026/11/27/le-triangle-de-weimar-relance-la-coordination-strategique-entre-paris-berlin-et-varsovie_6418291_3210.html',
+          originalHeadline: 'Le Triangle de Weimar relance la coordination stratégique entre Paris, Berlin et Varsovie',
+          polishHeadline: 'Trójkąt Weimarski wznawia strategiczną koordynację między Paryżem, Berlinem a Warszawą',
+          englishHeadline: 'Weimar Triangle revives strategic coordination between Paris, Berlin, and Warsaw',
+          summary: {
+            pl: 'Europejscy dyplomaci podkreślają rosnącą rolę Warszawy w kształtowaniu polityki przemysłowej i energetycznej Unii Europejskiej.',
+            en: 'European diplomats underscore Warsaw’s growing weight in shaping EU industrial competitiveness and energy policy.'
+          }
+        },
+        {
+          id: 'art-6',
+          countryCode: 'GB',
+          flag: '🇬🇧',
+          outlet: 'BBC News',
+          outletRank: 1,
+          langTag: 'EN',
+          timeAgo: { pl: '53 min temu', en: '53m ago' },
+          topic: 'Culture & Sports',
+          sentiment: 0.66,
+          url: 'https://www.bbc.com/news/articles/c89xpoland2026travel',
+          originalHeadline: 'Kraków and Gdańsk surge in autumn European city-break bookings among British travellers',
+          polishHeadline: 'Kraków i Gdańsk notują gwałtowny wzrost jesiennych rezerwacji city-break wśród turystów z Wielkiej Brytanii',
+          englishHeadline: 'Kraków and Gdańsk surge in autumn European city-break bookings among British travellers',
+          summary: {
+            pl: 'Rozbudowana siatka połączeń lotniczych oraz modernizacja kolei zwiększyły liczbę brytyjskich turystów odwiedzających Polskę o 23%.',
+            en: 'Expanded regional flight routes and high-speed rail upgrades have boosted UK visitor numbers to Poland by 23%.'
+          }
+        },
+        {
+          id: 'art-7',
+          countryCode: 'HU',
+          flag: '🇭🇺',
+          outlet: 'Index.hu',
+          outletRank: 2,
+          langTag: 'HU',
+          timeAgo: { pl: '1 godz. temu', en: '1h ago' },
+          topic: 'EU Relations',
+          sentiment: -0.36,
+          url: 'https://index.hu/kulfold/2026/11/27/brusszel-varso-unios-kohezios-kifizetesek-vita/',
+          originalHeadline: 'Élesedik a vita Brüsszelben: Varsó új feltételekhez kötné az uniós kohéziós kifizetéseket',
+          polishHeadline: 'Zaostrza się spór w Brukseli: Warszawa chce uzależnić wypłaty z funduszy spójności od nowych warunków',
+          englishHeadline: 'Debate sharpens in Brussels: Warsaw seeks stricter rule-of-law conditions on EU cohesion payouts',
+          summary: {
+            pl: 'Ministrowie krajów Europy Środkowej spierali się o kryteria fiskalne i praworządnościowe przed nadchodzącym szczytem Rady Europejskiej.',
+            en: 'Central European ministers clashed over fiscal conditionalities ahead of next month’s European Council summit.'
+          }
+        },
+        {
+          id: 'art-8',
+          countryCode: 'LT',
+          flag: '🇱🇹',
+          outlet: 'LRT.lt',
+          outletRank: 1,
+          langTag: 'LT',
+          timeAgo: { pl: '1 godz. temu', en: '1h ago' },
+          topic: 'Geopolitics & Defense',
+          sentiment: 0.61,
+          url: 'https://www.lrt.lt/naujienos/lietuvoje/2/2419820/lietuva-ir-lenkija-stiprina-suvalku-koridoriaus-oro-gynybos-tinkla',
+          originalHeadline: 'Lietuva ir Lenkija stiprina Suvalkų koridoriaus oro gynybos ir stebėjimo tinklą',
+          polishHeadline: 'Litwa i Polska wzmacniają system obrony powietrznej i nadzoru radarowego w Przesmyku Suwalskim',
+          englishHeadline: 'Lithuania and Poland strengthen air defense and surveillance grid across the Suwałki Gap',
+          summary: {
+            pl: 'Wspólna integracja radarowa i ćwiczenia szybkiego reagowania zwiększają odporność granicy polsko-litewskiej.',
+            en: 'Joint radar integration and rapid-response exercises enhance Baltic-Polish border resilience.'
+          }
+        },
+        {
+          id: 'art-9',
+          countryCode: 'JP',
+          flag: '🇯🇵',
+          outlet: 'Nikkei Shimbun',
+          outletRank: 2,
+          langTag: 'JA',
+          timeAgo: { pl: '2 godz. temu', en: '2h ago' },
+          topic: 'Economy & Tech',
+          sentiment: 0.44,
+          url: 'https://www.nikkei.com/article/DGXZQOUB274100X21C26A1000000/',
+          originalHeadline: 'ポーランドのグリーン水素・蓄電池市場に日本勢が相次ぎ参入、欧州供給網の拠点に',
+          polishHeadline: 'Japońskie firmy wchodzą na polski rynek zielonego wodoru i magazynów energii jako europejską bazę dostaw',
+          englishHeadline: 'Japanese firms enter Poland’s green hydrogen and battery storage market as European supply base',
+          summary: {
+            pl: 'Programy wsparcia transformacji energetycznej na Śląsku przyciągają nowe japońsko-polskie spółki joint venture.',
+            en: 'Industrial energy transition subsidies in Silesia attract new clean-tech joint ventures.'
+          }
+        },
+        {
+          id: 'art-10',
+          countryCode: 'IT',
+          flag: '🇮🇹',
+          outlet: 'Corriere della Sera',
+          outletRank: 1,
+          langTag: 'IT',
+          timeAgo: { pl: '2 godz. temu', en: '2h ago' },
+          topic: 'Domestic Politics',
+          sentiment: -0.18,
+          url: 'https://www.corriere.it/esteri/26_novembre_27/varsavia-tensioni-coalizione-riforma-fiscale-polonia-88a2b41c.shtml',
+          originalHeadline: 'Varsavia, tensioni nella coalizione di governo sulla riforma fiscale per le piccole imprese',
+          polishHeadline: 'Warszawa: napięcia w koalicji rządzącej wokół reformy składki zdrowotnej dla małych firm',
+          englishHeadline: 'Warsaw sees governing coalition friction over health-contribution tax reform for small businesses',
+          summary: {
+            pl: 'Trwa debata parlamentarna nad pogodzeniem celów deficytu budżetowego z obietnicami podatkowymi dla przedsiębiorców.',
+            en: 'Parliamentary debate continues over balancing fiscal deficit targets with campaign pledges to entrepreneurs.'
+          }
+        }
+      ];
+
+      const SIMULATED_POOL = [
+        {
+          countryCode: 'US',
+          flag: '🇺🇸',
+          outlet: 'The Wall Street Journal',
+          outletRank: 2,
+          langTag: 'EN',
+          topic: 'Economy & Tech',
+          sentiment: 0.52,
+          url: 'https://www.wsj.com/finance/currencies/polands-zloty-outperforms-emerging-market-peers-fdi-peak-2026',
+          originalHeadline: 'Poland’s Złoty Outperforms Emerging-Market Peers as Foreign Direct Investment Hits New Peak',
+          polishHeadline: 'Polski złoty wyprzedza waluty rynków wschodzących, a bezpośrednie inwestycje zagraniczne biją rekord',
+          englishHeadline: 'Poland’s Złoty Outperforms Emerging-Market Peers as Foreign Direct Investment Hits New Peak',
+          summary: {
+            pl: 'Silna konsumpcja wewnętrzna i napływ inwestycji nearshoringowych umacniają zaufanie inwestorów w Warszawie.',
+            en: 'Strong domestic consumption and nearshoring manufacturing flows continue to anchor investor confidence in Warsaw.'
+          }
+        },
+        {
+          countryCode: 'DE',
+          flag: '🇩🇪',
+          outlet: 'Frankfurter Allgemeine Zeitung',
+          outletRank: 3,
+          langTag: 'DE',
+          topic: 'EU Relations',
+          sentiment: 0.16,
+          url: 'https://www.faz.net/aktuell/politik/ausland/deutsch-polnische-regierungskonsultationen-schienenverkehr-11029481.html',
+          originalHeadline: 'Deutsch-polnische Regierungskonsultationen: Neue Impulse für Grenzschienenverkehr und Energie',
+          polishHeadline: 'Polsko-niemieckie konsultacje rządowe: nowy impuls dla transgranicznej kolei i energetyki',
+          englishHeadline: 'German-Polish government consultations: New momentum for cross-border rail and grid interconnects',
+          summary: {
+            pl: 'Ministerstwa transportu uzgodniły przyspieszenie modernizacji korytarza kolejowego dużych prędkości Berlin–Poznań–Warszawa.',
+            en: 'Transport ministries agreed on accelerated electrification of the Berlin–Poznań–Warsaw high-speed corridor.'
+          }
+        },
+        {
+          countryCode: 'BR',
+          flag: '🇧🇷',
+          outlet: 'Folha de S.Paulo',
+          outletRank: 1,
+          langTag: 'PT',
+          topic: 'Economy & Tech',
+          sentiment: 0.38,
+          url: 'https://www1.folha.uol.com.br/mercado/2026/11/polonia-amplia-importacao-de-tecnologia-agricola-e-biocombustiveis-do-brasil.shtml',
+          originalHeadline: 'Polônia amplia importação de tecnologia agrícola e biocombustíveis sustentáveis do Brasil',
+          polishHeadline: 'Polska zwiększa import technologii rolniczych i zrównoważonych biopaliw z Brazylii',
+          englishHeadline: 'Poland expands imports of agricultural technology and sustainable biofuels from Brazil',
+          summary: {
+            pl: 'Dwustronna wymiana handlowa wzrosła o 19% rok do roku dzięki nowym partnerstwom w sektorze food-tech.',
+            en: 'Bilateral trade volume rose 19% year-on-year following new food-tech partnerships in Warsaw.'
+          }
+        },
+        {
+          countryCode: 'FR',
+          flag: '🇫🇷',
+          outlet: 'Le Figaro',
+          outletRank: 2,
+          langTag: 'FR',
+          topic: 'Domestic Politics',
+          sentiment: -0.22,
+          url: 'https://www.lefigaro.fr/international/a-varsovie-vif-debat-parlementaire-autour-du-calendrier-de-transition-energetique-20261127',
+          originalHeadline: 'À Varsovie, vif débat parlementaire autour du calendrier de transition énergétique',
+          polishHeadline: 'W Warszawie gorąca debata parlamentarna wokół harmonogramu transformacji energetycznej',
+          englishHeadline: 'In Warsaw, heated parliamentary debate over the coal-to-renewables transition timeline',
+          summary: {
+            pl: 'Związki zawodowe i decydenci negocjują gwarancje osłonowe dla górniczych gmin na Śląsku.',
+            en: 'Regional unions and energy policymakers negotiate transition guarantees for Silesian mining municipalities.'
+          }
+        },
+        {
+          countryCode: 'GB',
+          flag: '🇬🇧',
+          outlet: 'Financial Times',
+          outletRank: 3,
+          langTag: 'EN',
+          topic: 'Geopolitics & Defense',
+          sentiment: 0.49,
+          url: 'https://www.ft.com/content/poland-europe-defense-manufacturing-logistics-anchor-2026',
+          originalHeadline: 'Poland emerges as Europe’s indispensable logistics and defense manufacturing anchor',
+          polishHeadline: 'Polska wyrasta na niezastąpiony filar logistyki i produkcji obronnej Europy',
+          englishHeadline: 'Poland emerges as Europe’s indispensable logistics and defense manufacturing anchor',
+          summary: {
+            pl: 'Nowe zakłady produkcji amunicji i systemów bezzałogowych czynią Polskę kluczowym dostawcą dla sojuszników w Europie.',
+            en: 'New ammunition and drone production facilities position Poland as a core supplier for European allies.'
+          }
+        },
+        {
+          countryCode: 'JP',
+          flag: '🇯🇵',
+          outlet: 'Asahi Shimbun',
+          outletRank: 3,
+          langTag: 'JA',
+          topic: 'Culture & Sports',
+          sentiment: 0.68,
+          url: 'https://www.asahi.com/articles/ASSCV4R92SCVUHBI01M.html',
+          originalHeadline: 'ワルシャワのショパン国際コンクール関連企画が盛況、日本からの音楽留学生も過去最多',
+          polishHeadline: 'Wydarzenia chopinowskie w Warszawie przyciągają tłumy, rekordowa liczba japońskich studentów muzyki w Polsce',
+          englishHeadline: 'Warsaw Chopin events draw record crowds as Japanese music conservatory enrollments hit all-time high',
+          summary: {
+            pl: 'Programy wymiany kulturalnej między Tokio a Warszawą świętują stulecie relacji dyplomatycznych.',
+            en: 'Cultural exchange programs between Tokyo and Warsaw celebrate centenary diplomatic ties.'
+          }
+        }
+      ];
+
+      const BASE_SERIES_30D = Array.from({ length: 30 }, (_, i) => {
+        const d = new Date(2026, 10, 27);
+        d.setDate(d.getDate() - (29 - i));
+        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const wave = Math.sin(i * 0.42) * 0.14 + Math.cos(i * 0.21) * 0.08;
+        const sentiment = Number(Math.max(-0.45, Math.min(0.75, 0.22 + wave + (i / 180))).toFixed(2));
+        const volume = Math.round(1480 + Math.sin(i * 0.55) * 240 + i * 11);
+        return { date: label, sentiment, volume };
+      });
+
+      // Dashboard Filter & Language State (Default: 'pl' for JakNasPisza)
+      let state = {
+        lang: 'pl',             // 'pl' | 'en'
+        selectedCountry: 'ALL',
+        selectedTopic: 'ALL',
+        timeframe: '14D',
+        sentimentFilter: 'all',
+        feedSearch: '',
+        countrySearch: '',
+        totalArticlesGlobal: 1842,
+        simIndex: 0,
+        hasCustomSyncTime: false
+      };
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const els = {
+        langPlBtn: document.getElementById('langPlBtn'),
+        langEnBtn: document.getElementById('langEnBtn'),
+        kpiTotalArticles: document.getElementById('kpiTotalArticles'),
+        kpiCountriesSub: document.getElementById('kpiCountriesSub'),
+        kpiAvgSentiment: document.getElementById('kpiAvgSentiment'),
+        kpiPositiveShare: document.getElementById('kpiPositiveShare'),
+        sentimentBarPos: document.getElementById('sentimentBarPos'),
+        sentimentBarNeu: document.getElementById('sentimentBarNeu'),
+        sentimentBarNeg: document.getElementById('sentimentBarNeg'),
+        kpiTopTopic: document.getElementById('kpiTopTopic'),
+        kpiTopTopicSub: document.getElementById('kpiTopTopicSub'),
+        kpiTopCountry: document.getElementById('kpiTopCountry'),
+        kpiTopCountrySub: document.getElementById('kpiTopCountrySub'),
+        activeCountryBadge: document.getElementById('activeCountryBadge'),
+        activeTopicBadge: document.getElementById('activeTopicBadge'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        lastSyncTime: document.getElementById('lastSyncTime'),
+        timeSeriesSvg: document.getElementById('timeSeriesSvg'),
+        chartHoverReadout: document.getElementById('chartHoverReadout'),
+        chartSubtitle: document.getElementById('chartSubtitle'),
+        topicPillsContainer: document.getElementById('topicPillsContainer'),
+        countryMatrixList: document.getElementById('countryMatrixList'),
+        countrySearchInput: document.getElementById('countrySearchInput'),
+        selectGlobalBtn: document.getElementById('selectGlobalBtn'),
+        articlesFeedGrid: document.getElementById('articlesFeedGrid'),
+        feedCountBadge: document.getElementById('feedCountBadge'),
+        sentimentFilterSelect: document.getElementById('sentimentFilterSelect'),
+        feedSearchInput: document.getElementById('feedSearchInput'),
+        emptyFeedState: document.getElementById('emptyFeedState'),
+        emptyResetBtn: document.getElementById('emptyResetBtn'),
+        simulateBtn: document.getElementById('simulateBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+        themeToggle: document.getElementById('themeToggle'),
+        schemaModal: document.getElementById('schemaModal'),
+        openSchemaBtn: document.getElementById('openSchemaBtn'),
+        closeSchemaBtn: document.getElementById('closeSchemaBtn'),
+        copySqlBtn: document.getElementById('copySqlBtn'),
+        sqlCodeBlock: document.getElementById('sqlCodeBlock'),
+        modalDesc: document.getElementById('modalDesc')
+      };
+
+      // =========================================================================
+      // 4. HELPER FUNCTIONS
+      // =========================================================================
+      function t(key) {
+        return I18N[state.lang][key] || key;
+      }
+
+      function getTopicLabel(topicId) {
+        const found = TOPICS.find(item => item.id === topicId);
+        return found ? found.label[state.lang] : topicId;
+      }
+
+      function getCountryName(code) {
+        const found = COUNTRIES.find(item => item.code === code);
+        return found ? found.name[state.lang] : code;
+      }
+
+      function formatSentiment(score) {
+        const num = Number(score);
+        return (num >= 0 ? '+' : '') + num.toFixed(2);
+      }
+
+      function getSentimentStyle(score) {
+        if (score >= 0.15) {
+          return {
+            badgeClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+            textClass: 'text-emerald-600 dark:text-emerald-400',
+            barColor: '#10b981'
+          };
+        }
+        if (score <= -0.15) {
+          return {
+            badgeClass: 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/30',
+            textClass: 'text-rose-600 dark:text-rose-400',
+            barColor: '#f43f5e'
+          };
+        }
+        return {
+          badgeClass: 'bg-slate-500/12 text-slate-600 dark:text-slate-300 border-slate-500/30',
+          textClass: 'text-slate-600 dark:text-slate-300',
+          barColor: '#64748b'
+        };
+      }
+
+      function formatCountLabel(count) {
+        if (state.lang === 'en') {
+          return `${count} ${count === 1 ? t('articleWordSingular') : t('articleWordMany')}`;
+        }
+        if (count === 1) return `1 ${t('articleWordSingular')}`;
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+          return `${count} ${t('articleWordFew')}`;
+        }
+        return `${count} ${t('articleWordMany')}`;
+      }
+
+      function applyLanguageStaticUI() {
+        document.documentElement.lang = state.lang;
+        document.title = t('pageTitle');
+
+        // Toggle pill visual state
+        const activeClasses = 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1 bg-[#DC143C] text-white shadow-xs';
+        const inactiveClasses = 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+        els.langPlBtn.className = state.lang === 'pl' ? activeClasses : inactiveClasses;
+        els.langEnBtn.className = state.lang === 'en' ? activeClasses : inactiveClasses;
+
+        // Translate all [data-i18n] nodes
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (I18N[state.lang][key]) {
+            el.textContent = I18N[state.lang][key];
+          }
+        });
+
+        // Update placeholders & select options
+        els.countrySearchInput.placeholder = t('countrySearchPlaceholder');
+        els.feedSearchInput.placeholder = t('feedSearchPlaceholder');
+        els.modalDesc.innerHTML = t('modalDesc');
+        if (!state.hasCustomSyncTime) {
+          els.lastSyncTime.textContent = t('justNow');
+        }
+
+        const opts = els.sentimentFilterSelect.options;
+        opts[0].text = t('sentimentAll');
+        opts[1].text = t('sentimentPos');
+        opts[2].text = t('sentimentNeu');
+        opts[3].text = t('sentimentNeg');
+      }
+
+      function showToast(article) {
+        const sStyle = getSentimentStyle(article.sentiment);
+        const translatedHeadline = state.lang === 'pl' ? article.polishHeadline : article.englishHeadline;
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto bg-white dark:bg-[#131c2e] border border-slate-200 dark:border-slate-700 shadow-xl rounded-xl p-3.5 text-xs animate-ingest';
+        toast.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-[#DC143C] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#DC143C]"></span>
+              ${t('toastTitle')}
+            </span>
+            <span class="font-mono font-semibold px-1.5 py-0.5 rounded border ${sStyle.badgeClass}">
+              ${formatSentiment(article.sentiment)}
+            </span>
+          </div>
+          <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">
+            ${article.flag} ${article.outlet} (#${article.outletRank}) &bull; ${getTopicLabel(article.topic)}
+          </div>
+          <p class="text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">${translatedHeadline}</p>
+        `;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3800);
+      }
+
+      // =========================================================================
+      // 5. RENDER FUNCTIONS
+      // =========================================================================
+      function updateActiveScopeBar() {
+        const isFiltered = state.selectedCountry !== 'ALL' || state.selectedTopic !== 'ALL' || state.sentimentFilter !== 'all' || state.feedSearch.trim() !== '';
+
+        if (state.selectedCountry === 'ALL') {
+          els.activeCountryBadge.innerHTML = t('globalScope');
+          els.selectGlobalBtn.classList.add('bg-[#DC143C]', 'text-white');
+          els.selectGlobalBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        } else {
+          const c = COUNTRIES.find(item => item.code === state.selectedCountry);
+          els.activeCountryBadge.innerHTML = `${c.flag} ${c.name[state.lang]} (Top ${c.activeOutlets})`;
+          els.selectGlobalBtn.classList.remove('bg-[#DC143C]', 'text-white');
+          els.selectGlobalBtn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        }
+
+        if (state.selectedTopic === 'ALL') {
+          els.activeTopicBadge.innerHTML = t('allTopicsScope');
+        } else {
+          els.activeTopicBadge.innerHTML = `🏷️ ${getTopicLabel(state.selectedTopic)}`;
+        }
+
+        els.resetFiltersBtn.classList.toggle('hidden', !isFiltered);
+      }
+
+      function renderKPIs() {
+        const sortedCountries = [...COUNTRIES].sort((a, b) => b.articles - a.articles);
+        const topCountry = sortedCountries[0];
+
+        if (state.selectedCountry === 'ALL') {
+          const totalWeight = COUNTRIES.reduce((acc, c) => acc + c.articles, 0);
+          const weightedSent = COUNTRIES.reduce((acc, c) => acc + (c.sentiment * c.articles), 0) / totalWeight;
+          const posShare = Math.min(88, Math.max(35, Math.round(50 + weightedSent * 52)));
+          const negShare = Math.max(8, Math.round((100 - posShare) * 0.42));
+          const neuShare = 100 - posShare - negShare;
+
+          els.kpiTotalArticles.textContent = state.totalArticlesGlobal.toLocaleString();
+          els.kpiCountriesSub.innerHTML = t('kpi1SubGlobal');
+
+          const sStyle = getSentimentStyle(weightedSent);
+          els.kpiAvgSentiment.textContent = formatSentiment(weightedSent);
+          els.kpiAvgSentiment.className = `text-3xl font-extrabold font-mono tracking-tight ${sStyle.textClass}`;
+          els.kpiPositiveShare.textContent = `${posShare}% ${t('positiveSuffix')}`;
+
+          els.sentimentBarPos.style.width = `${posShare}%`;
+          els.sentimentBarNeu.style.width = `${neuShare}%`;
+          els.sentimentBarNeg.style.width = `${negShare}%`;
+        } else {
+          const c = COUNTRIES.find(item => item.code === state.selectedCountry);
+          const posShare = Math.min(92, Math.max(25, Math.round(50 + c.sentiment * 55)));
+          const negShare = Math.max(6, Math.round((100 - posShare) * 0.45));
+          const neuShare = 100 - posShare - negShare;
+
+          els.kpiTotalArticles.textContent = c.articles.toLocaleString();
+          els.kpiCountriesSub.innerHTML = `${c.flag} <strong class="text-slate-700 dark:text-slate-200">${c.name[state.lang]}</strong> &bull; ${c.activeOutlets}/10 ${t('outletsActiveWord')}`;
+
+          const sStyle = getSentimentStyle(c.sentiment);
+          els.kpiAvgSentiment.textContent = formatSentiment(c.sentiment);
+          els.kpiAvgSentiment.className = `text-3xl font-extrabold font-mono tracking-tight ${sStyle.textClass}`;
+          els.kpiPositiveShare.textContent = `${posShare}% ${t('positiveSuffix')}`;
+
+          els.sentimentBarPos.style.width = `${posShare}%`;
+          els.sentimentBarNeu.style.width = `${neuShare}%`;
+          els.sentimentBarNeg.style.width = `${negShare}%`;
+        }
+
+        // Top Topic KPI
+        const activeTopicObj = state.selectedTopic === 'ALL'
+          ? [...TOPICS].sort((a, b) => b.share - a.share)[0]
+          : TOPICS.find(item => item.id === state.selectedTopic);
+
+        els.kpiTopTopic.textContent = activeTopicObj.label[state.lang];
+        els.kpiTopTopicSub.innerHTML = `<span class="font-mono font-semibold text-indigo-400">${activeTopicObj.share.toFixed(1)}%</span> ${t('kpi3SubSuffix')}`;
+
+        // Most Active Country KPI
+        els.kpiTopCountry.innerHTML = `
+          <span>${topCountry.flag} ${topCountry.name[state.lang]}</span>
+          <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${topCountry.articles} ${t('artsUnit')}</span>
+        `;
+        const topCSentStyle = getSentimentStyle(topCountry.sentiment);
+        els.kpiTopCountrySub.innerHTML = `${topCountry.activeOutlets}/10 ${t('topOutletsReporting')} <span class="font-mono ${topCSentStyle.textClass} font-semibold">${formatSentiment(topCountry.sentiment)}</span>`;
+      }
+
+      function renderTopicPills() {
+        els.topicPillsContainer.innerHTML = '';
+
+        const allActive = state.selectedTopic === 'ALL';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+          allActive
+            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-xs'
+            : 'bg-slate-50 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+        }`;
+        allBtn.textContent = t('allTopicsPill');
+        allBtn.addEventListener('click', () => {
+          state.selectedTopic = 'ALL';
+          refreshDashboard();
+        });
+        els.topicPillsContainer.appendChild(allBtn);
+
+        TOPICS.forEach(topic => {
+          const isSelected = state.selectedTopic === topic.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+            isSelected
+              ? 'bg-[#DC143C] text-white border-[#DC143C] shadow-xs font-semibold'
+              : 'bg-slate-50 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#DC143C]/60'
+          }`;
+          btn.innerHTML = `
+            <span class="w-2 h-2 rounded-full" style="background-color: ${isSelected ? '#ffffff' : topic.color}"></span>
+            <span>${topic.label[state.lang]}</span>
+            <span class="font-mono text-[11px] opacity-80">${topic.share.toFixed(1)}%</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedTopic = state.selectedTopic === topic.id ? 'ALL' : topic.id;
+            refreshDashboard();
+          });
+          els.topicPillsContainer.appendChild(btn);
+        });
+      }
+
+      function renderCountryMatrix() {
+        const query = state.countrySearch.trim().toLowerCase();
+        const filtered = COUNTRIES
+          .filter(c =>
+            c.name.pl.toLowerCase().includes(query) ||
+            c.name.en.toLowerCase().includes(query) ||
+            c.code.toLowerCase().includes(query)
+          )
+          .sort((a, b) => b.articles - a.articles);
+
+        els.countryMatrixList.innerHTML = '';
+
+        filtered.forEach(country => {
+          const isSelected = state.selectedCountry === country.code;
+          const sStyle = getSentimentStyle(country.sentiment);
+          const magnitudePct = Math.min(50, Math.abs(country.sentiment) * 50);
+          const isPositive = country.sentiment >= 0;
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+            isSelected
+              ? 'bg-[#DC143C]/10 border-[#DC143C] dark:bg-[#DC143C]/15'
+              : 'bg-slate-50/70 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+          }`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-base leading-none">${country.flag}</span>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${country.name[state.lang]}</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  ${country.articles} ${t('artsUnit')} &bull; ${country.activeOutlets}/10
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="w-20 sm:w-24 h-2 bg-slate-200 dark:bg-slate-800 rounded-full relative overflow-hidden">
+                <div class="absolute inset-y-0 left-1/2 w-px bg-slate-400 dark:bg-slate-600 z-10"></div>
+                <div class="absolute inset-y-0 rounded-full transition-all duration-300"
+                     style="
+                       background-color: ${sStyle.barColor};
+                       width: ${magnitudePct}%;
+                       left: ${isPositive ? '50%' : (50 - magnitudePct) + '%'};
+                     "></div>
+              </div>
+              <span class="w-11 text-right font-mono text-xs font-bold ${sStyle.textClass}">
+                ${formatSentiment(country.sentiment)}
+              </span>
+            </div>
+          `;
+
+          row.addEventListener('click', () => {
+            state.selectedCountry = state.selectedCountry === country.code ? 'ALL' : country.code;
+            refreshDashboard();
+          });
+
+          els.countryMatrixList.appendChild(row);
+        });
+      }
+
+      function renderTimeSeriesChart() {
+        const daysCount = state.timeframe === '7D' ? 7 : state.timeframe === '14D' ? 14 : 30;
+        const rawSlice = BASE_SERIES_30D.slice(-daysCount);
+
+        const countryObj = state.selectedCountry !== 'ALL'
+          ? COUNTRIES.find(c => c.code === state.selectedCountry)
+          : null;
+        const topicIndex = state.selectedTopic !== 'ALL'
+          ? TOPICS.findIndex(item => item.id === state.selectedTopic)
+          : -1;
+
+        const data = rawSlice.map((pt, idx) => {
+          let s = pt.sentiment;
+          let v = pt.volume;
+          if (countryObj) {
+            const offset = countryObj.sentiment - 0.28;
+            s = Math.max(-0.85, Math.min(0.92, s + offset + Math.sin(idx + countryObj.articles) * 0.05));
+            v = Math.max(12, Math.round(v * (countryObj.articles / 1842)));
+          }
+          if (topicIndex >= 0) {
+            const tShare = TOPICS[topicIndex].share / 100;
+            s = Math.max(-0.85, Math.min(0.92, s + (topicIndex === 3 ? -0.22 : 0.06)));
+            v = Math.max(5, Math.round(v * tShare));
+          }
+          return {
+            date: pt.date,
+            sentiment: Number(s.toFixed(2)),
+            volume: v
+          };
+        });
+
+        const scopeLabel = countryObj
+          ? `${countryObj.flag} ${countryObj.name[state.lang]}`
+          : (state.lang === 'pl' ? 'Świat (142 kraje)' : 'Global (142 Countries)');
+        const topicLabel = state.selectedTopic !== 'ALL' ? ` • ${getTopicLabel(state.selectedTopic)}` : '';
+        els.chartSubtitle.textContent = `${state.timeframe} — ${t('chartSubPrefix')} ${scopeLabel}${topicLabel}`;
+
+        const width = 640;
+        const height = 240;
+        const padLeft = 36;
+        const padRight = 14;
+        const padTop = 18;
+        const padBottom = 28;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const maxVol = Math.max(...data.map(d => d.volume)) * 1.25;
+        const minSent = -0.6;
+        const maxSent = 0.85;
+
+        const getX = (i) => padLeft + (i / Math.max(1, data.length - 1)) * plotW;
+        const getYForSent = (val) => padTop + ((maxSent - val) / (maxSent - minSent)) * plotH;
+        const getYForVol = (val) => padTop + plotH - (val / maxVol) * (plotH * 0.65);
+
+        const gridLevels = [0.5, 0.0, -0.5];
+        let gridSvg = gridLevels.map(lvl => {
+          const y = getYForSent(lvl);
+          const isZero = lvl === 0;
+          return `
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                  stroke="currentColor"
+                  class="${isZero ? 'text-slate-300 dark:text-slate-700' : 'text-slate-200/70 dark:text-slate-800/80'}"
+                  stroke-dasharray="${isZero ? '4 4' : '2 3'}" stroke-width="1" />
+            <text x="${padLeft - 6}" y="${y + 3.5}" text-anchor="end"
+                  class="fill-slate-400 dark:fill-slate-500 font-mono text-[10px]">
+              ${lvl > 0 ? '+' + lvl.toFixed(1) : lvl.toFixed(1)}
+            </text>
+          `;
+        }).join('');
+
+        const barWidth = Math.max(6, Math.min(22, (plotW / data.length) * 0.48));
+        const barsSvg = data.map((d, i) => {
+          const cx = getX(i);
+          const topY = getYForVol(d.volume);
+          const barH = (padTop + plotH) - topY;
+          return `
+            <rect x="${cx - barWidth / 2}" y="${topY}" width="${barWidth}" height="${Math.max(2, barH)}" rx="3"
+                  class="fill-slate-200 dark:fill-slate-800/90 transition-all duration-300" />
+          `;
+        }).join('');
+
+        const points = data.map((d, i) => `${getX(i)},${getYForSent(d.sentiment)}`).join(' ');
+        const areaPoints = `${getX(0)},${padTop + plotH} ${points} ${getX(data.length - 1)},${padTop + plotH}`;
+
+        const step = Math.ceil(data.length / 6);
+        const xLabelsSvg = data.map((d, i) => {
+          if (i % step !== 0 && i !== data.length - 1) return '';
+          return `
+            <text x="${getX(i)}" y="${height - 6}" text-anchor="middle"
+                  class="fill-slate-400 dark:fill-slate-500 font-mono text-[10px]">
+              ${d.date}
+            </text>
+          `;
+        }).join('');
+
+        const nodesSvg = data.map((d, i) => {
+          const cx = getX(i);
+          const cy = getYForSent(d.sentiment);
+          return `
+            <g class="chart-node cursor-pointer" data-idx="${i}">
+              <circle cx="${cx}" cy="${cy}" r="12" fill="transparent" />
+              <circle cx="${cx}" cy="${cy}" r="3.8" fill="#DC143C" stroke="#ffffff" stroke-width="1.5"
+                      class="transition-transform duration-150 hover:scale-150" />
+            </g>
+          `;
+        }).join('');
+
+        els.timeSeriesSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        els.timeSeriesSvg.innerHTML = `
+          <defs>
+            <linearGradient id="crimsonAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DC143C" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#DC143C" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          ${barsSvg}
+          <polygon points="${areaPoints}" fill="url(#crimsonAreaGrad)" />
+          <polyline fill="none" stroke="#DC143C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+          ${xLabelsSvg}
+          ${nodesSvg}
+        `;
+
+        els.timeSeriesSvg.querySelectorAll('.chart-node').forEach(node => {
+          const idx = Number(node.getAttribute('data-idx'));
+          const d = data[idx];
+          const handler = () => {
+            const sStyle = getSentimentStyle(d.sentiment);
+            const sentWord = state.lang === 'pl' ? 'Sentyment' : 'Sentiment';
+            els.chartHoverReadout.innerHTML = `
+              <span class="text-slate-700 dark:text-slate-200 font-bold">${d.date}:</span>
+              ${sentWord} <span class="${sStyle.textClass} font-bold">${formatSentiment(d.sentiment)}</span> &bull;
+              <span class="text-slate-700 dark:text-slate-200 font-semibold">${d.volume.toLocaleString()}</span> ${t('artsUnit')}
+            `;
+          };
+          node.addEventListener('mouseenter', handler);
+          node.addEventListener('click', handler);
+        });
+      }
+
+      function renderArticlesFeed() {
+        const searchQ = state.feedSearch.trim().toLowerCase();
+
+        const filtered = ARTICLES.filter(art => {
+          if (state.selectedCountry !== 'ALL' && art.countryCode !== state.selectedCountry) return false;
+          if (state.selectedTopic !== 'ALL' && art.topic !== state.selectedTopic) return false;
+          if (state.sentimentFilter === 'positive' && art.sentiment < 0.15) return false;
+          if (state.sentimentFilter === 'neutral' && (art.sentiment >= 0.15 || art.sentiment <= -0.15)) return false;
+          if (state.sentimentFilter === 'negative' && art.sentiment > -0.15) return false;
+          if (searchQ) {
+            const cNamePl = getCountryName(art.countryCode);
+            const haystack = `${art.polishHeadline} ${art.englishHeadline} ${art.originalHeadline} ${art.outlet} ${cNamePl} ${art.summary.pl} ${art.summary.en}`.toLowerCase();
+            if (!haystack.includes(searchQ)) return false;
+          }
+          return true;
+        });
+
+        els.feedCountBadge.textContent = formatCountLabel(filtered.length);
+        els.articlesFeedGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          els.emptyFeedState.classList.remove('hidden');
+          return;
+        }
+        els.emptyFeedState.classList.add('hidden');
+
+        filtered.forEach(art => {
+          const sStyle = getSentimentStyle(art.sentiment);
+          const card = document.createElement('article');
+          card.className = `rounded-2xl p-4 sm:p-5 bg-slate-50/70 dark:bg-[#131b2e]/90 border border-slate-200/90 dark:border-slate-800 hover:border-[#DC143C]/50 transition-all flex flex-col justify-between gap-3 ${art.isNew ? 'animate-ingest ring-1 ring-[#DC143C]/40' : ''}`;
+
+          const primaryHeadline = state.lang === 'pl' ? art.polishHeadline : art.englishHeadline;
+          const localizedSummary = art.summary[state.lang];
+          const localizedTime = art.timeAgo[state.lang];
+          const localizedCountryName = getCountryName(art.countryCode);
+          const showOriginal = art.originalHeadline !== primaryHeadline;
+          const openSourceHint = state.lang === 'pl'
+            ? `Otwórz oryginalny artykuł w ${art.outlet}`
+            : `Open original article on ${art.outlet}`;
+
+          card.innerHTML = `
+            <div>
+              <!-- Card Top Metadata Row -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-base leading-none">${art.flag}</span>
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${art.outlet}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/70 dark:border-slate-700" title="${localizedCountryName}">
+                    #${art.outletRank} ${t('inCountryPrefix')} ${localizedCountryName}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-mono text-slate-400">${localizedTime}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold border ${sStyle.badgeClass}">
+                    ${formatSentiment(art.sentiment)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Translated Headline in Active Language (PL or EN) as External Link -->
+              <div class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-[#DC143C]/12 text-[#DC143C] border border-[#DC143C]/25">
+                  ${state.lang.toUpperCase()}
+                </span>
+                <h3 class="text-sm sm:text-base font-bold leading-snug">
+                  <a href="${art.url}" target="_blank" rel="noopener noreferrer" title="${openSourceHint}"
+                     class="group inline text-slate-900 dark:text-slate-100 hover:text-[#DC143C] dark:hover:text-[#DC143C] underline-offset-4 hover:underline transition-colors">
+                    <span>${primaryHeadline}</span>
+                    <svg class="inline-block w-3.5 h-3.5 ml-1 -mt-0.5 text-slate-400 group-hover:text-[#DC143C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                    </svg>
+                  </a>
+                </h3>
+              </div>
+
+              <!-- Original Source Headline as Clickable External Link -->
+              ${showOriginal ? `
+                <p class="mt-2 text-xs italic text-slate-500 dark:text-slate-400 border-l-2 border-[#DC143C]/60 pl-2.5">
+                  <span class="not-italic font-mono text-[10px] uppercase font-semibold text-slate-400 mr-1">[${art.langTag} ${t('originalLabel')}]</span>
+                  <a href="${art.url}" target="_blank" rel="noopener noreferrer" title="${openSourceHint}"
+                     class="hover:text-[#DC143C] dark:hover:text-slate-200 hover:underline underline-offset-2 transition-colors">
+                    “${art.originalHeadline}”
+                  </a>
+                </p>
+              ` : ''}
+
+              <!-- Localized AI Summary -->
+              <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                ${localizedSummary}
+              </p>
+            </div>
+
+            <!-- Card Footer: Localized Topic Tag & Entity -->
+            <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#DC143C]"></span>
+                ${getTopicLabel(art.topic)}
+              </span>
+              <span class="text-[11px] font-mono text-slate-400">
+                ${t('entityLabel')}
+              </span>
+            </div>
+          `;
+
+          els.articlesFeedGrid.appendChild(card);
+        });
+      }
+
+      function refreshDashboard() {
+        applyLanguageStaticUI();
+        updateActiveScopeBar();
+        renderKPIs();
+        renderTopicPills();
+        renderCountryMatrix();
+        renderTimeSeriesChart();
+        renderArticlesFeed();
+      }
+
+      // =========================================================================
+      // 6. LIVE INGESTION SIMULATION & LANGUAGE SWITCHING
+      // =========================================================================
+      function simulateLiveIngestion() {
+        const template = SIMULATED_POOL[state.simIndex % SIMULATED_POOL.length];
+        state.simIndex += 1;
+
+        const jitter = (Math.random() - 0.5) * 0.08;
+        const finalSentiment = Number(Math.max(-0.95, Math.min(0.95, template.sentiment + jitter)).toFixed(2));
+
+        const newArticle = {
+          ...template,
+          id: `art-live-${Date.now()}`,
+          sentiment: finalSentiment,
+          timeAgo: { pl: 'Przed chwilą', en: 'Just now' },
+          isNew: true
+        };
+
+        ARTICLES.unshift(newArticle);
+
+        state.totalArticlesGlobal += 1;
+        const targetCountry = COUNTRIES.find(c => c.code === newArticle.countryCode);
+        if (targetCountry) {
+          const prevTotal = targetCountry.articles;
+          targetCountry.articles += 1;
+          targetCountry.sentiment = Number(
+            ((targetCountry.sentiment * prevTotal + finalSentiment) / targetCountry.articles).toFixed(2)
+          );
+        }
+
+        const targetTopic = TOPICS.find(item => item.id === newArticle.topic);
+        if (targetTopic) {
+          targetTopic.share = Number(Math.min(55, targetTopic.share + 0.2).toFixed(1));
+        }
+
+        const now = new Date();
+        state.hasCustomSyncTime = true;
+        els.lastSyncTime.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        refreshDashboard();
+        showToast(newArticle);
+      }
+
+      els.langPlBtn.addEventListener('click', () => {
+        if (state.lang !== 'pl') {
+          state.lang = 'pl';
+          refreshDashboard();
+        }
+      });
+
+      els.langEnBtn.addEventListener('click', () => {
+        if (state.lang !== 'en') {
+          state.lang = 'en';
+          refreshDashboard();
+        }
+      });
+
+      els.simulateBtn.addEventListener('click', simulateLiveIngestion);
+
+      els.selectGlobalBtn.addEventListener('click', () => {
+        state.selectedCountry = 'ALL';
+        refreshDashboard();
+      });
+
+      function resetAllFilters() {
+        state.selectedCountry = 'ALL';
+        state.selectedTopic = 'ALL';
+        state.sentimentFilter = 'all';
+        state.feedSearch = '';
+        state.countrySearch = '';
+        els.sentimentFilterSelect.value = 'all';
+        els.feedSearchInput.value = '';
+        els.countrySearchInput.value = '';
+        refreshDashboard();
+      }
+
+      els.resetFiltersBtn.addEventListener('click', resetAllFilters);
+      els.emptyResetBtn.addEventListener('click', resetAllFilters);
+
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeframe = btn.getAttribute('data-timeframe');
+          document.querySelectorAll('.tf-btn').forEach(b => {
+            const active = b.getAttribute('data-timeframe') === state.timeframe;
+            b.className = active
+              ? 'tf-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-white dark:bg-[#0f1624] text-[#DC143C] shadow-xs transition-all cursor-pointer'
+              : 'tf-btn px-3 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+          });
+          renderTimeSeriesChart();
+        });
+      });
+
+      els.countrySearchInput.addEventListener('input', (e) => {
+        state.countrySearch = e.target.value;
+        renderCountryMatrix();
+      });
+
+      els.sentimentFilterSelect.addEventListener('change', (e) => {
+        state.sentimentFilter = e.target.value;
+        renderArticlesFeed();
+        updateActiveScopeBar();
+      });
+
+      els.feedSearchInput.addEventListener('input', (e) => {
+        state.feedSearch = e.target.value;
+        renderArticlesFeed();
+        updateActiveScopeBar();
+      });
+
+      els.themeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      els.openSchemaBtn.addEventListener('click', () => {
+        els.schemaModal.classList.remove('hidden');
+        els.schemaModal.classList.add('flex');
+      });
+
+      els.closeSchemaBtn.addEventListener('click', () => {
+        els.schemaModal.classList.add('hidden');
+        els.schemaModal.classList.remove('flex');
+      });
+
+      els.schemaModal.addEventListener('click', (e) => {
+        if (e.target === els.schemaModal) {
+          els.schemaModal.classList.add('hidden');
+          els.schemaModal.classList.remove('flex');
+        }
+      });
+
+      els.copySqlBtn.addEventListener('click', () => {
+        const text = els.sqlCodeBlock.innerText;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          els.copySqlBtn.textContent = 'Copied!';
+          setTimeout(() => { els.copySqlBtn.textContent = 'Copy SQL'; }, 2000);
+        } catch (err) {
+          els.copySqlBtn.textContent = 'Error';
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // Initial Render (Defaults to Polish 'PL' for JakNasPisza)
+      refreshDashboard();
+    })();
+  </script>
+</body>
+</html>
