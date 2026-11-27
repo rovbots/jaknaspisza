@@ -1,0 +1,66 @@
+{
+  "updatedAt": "2026-11-27T14:28:29.507377+00:00",
+  "totalTracked": 4,
+  "articles": [
+    {
+      "id": 236355125943514,
+      "countryCode": "DE",
+      "countryPl": "Niemcy",
+      "countryEn": "Germany",
+      "flag": "🇩🇪",
+      "outlet": "FAZ",
+      "url": "https://www.faz.net/aktuell/finanzen/finanzmarkt/unicredit-will-mit-commerzbanks-m-bank-fehler-in-polen-korrigieren-accg-201713951.html",
+      "originalTitle": "Commerzbank-Tochter: Was die M-Bank in Polen für Unicredit so wichtig macht",
+      "translatedTitleEn": "Commerzbank-Tochter: Was die M-Bank in Polen für Unicredit so wichtig macht",
+      "translatedTitlePl": "Commerzbank-Tochter: Was die M-Bank in Polen für Unicredit so wichtig macht",
+      "topic": "Economy & Trade",
+      "sentiment": 0.15,
+      "publishedAt": "Fri, 27 Nov 2026 07:15:44 GMT"
+    },
+    {
+      "id": 101937645315702,
+      "countryCode": "GB",
+      "countryPl": "Wielka Brytania",
+      "countryEn": "United Kingdom",
+      "flag": "🇬🇧",
+      "outlet": "The Guardian",
+      "url": "https://www.theguardian.com/commentisfree/2026/nov/27/spain-far-right-vox-europe-santiago-abascal-france-coalition",
+      "originalTitle": "Why all of Europe should be watching as Spain’s far-right Vox closes in on power | Eoghan Gilmartin",
+      "translatedTitleEn": "Why all of Europe should be watching as Spain’s far-right Vox closes in on power | Eoghan Gilmartin",
+      "translatedTitlePl": "Why all of Europe should be watching as Spain’s far-right Vox closes in on power | Eoghan Gilmartin",
+      "topic": "EU Relations",
+      "sentiment": 0.15,
+      "publishedAt": "Fri, 27 Nov 2026 05:00:55 GMT"
+    },
+    {
+      "id": 230416386148380,
+      "countryCode": "FR",
+      "countryPl": "Francja",
+      "countryEn": "France",
+      "flag": "🇫🇷",
+      "outlet": "Le Monde",
+      "url": "https://www.lemonde.fr/idees/article/2026/11/27/la-pologne-plus-divisee-que-jamais-apres-le-premier-attentat-majeur-de-son-histoire-recente_6815822_3232.html",
+      "originalTitle": "La Pologne plus divisée que jamais après le premier attentat majeur de son histoire récente",
+      "translatedTitleEn": "La Pologne plus divisée que jamais après le premier attentat majeur de son histoire récente",
+      "translatedTitlePl": "La Pologne plus divisée que jamais après le premier attentat majeur de son histoire récente",
+      "topic": "EU Relations",
+      "sentiment": 0.15,
+      "publishedAt": "Fri, 27 Nov 2026 10:00:11 +0100"
+    },
+    {
+      "id": 168764490327568,
+      "countryCode": "FR",
+      "countryPl": "Francja",
+      "countryEn": "France",
+      "flag": "🇫🇷",
+      "outlet": "Le Monde",
+      "url": "https://www.lemonde.fr/international/article/2026/11/26/en-europe-seules-la-france-et-la-pologne-s-inquietent-du-rearmement-allemand_6815598_3210.html",
+      "originalTitle": "En Europe, seules la France et la Pologne s’inquiètent du réarmement allemand",
+      "translatedTitleEn": "En Europe, seules la France et la Pologne s’inquiètent du réarmement allemand",
+      "translatedTitlePl": "En Europe, seules la France et la Pologne s’inquiètent du réarmement allemand",
+      "topic": "EU Relations",
+      "sentiment": 0.15,
+      "publishedAt": "Thu, 26 Nov 2026 21:02:54 +0100"
+    }
+  ]
+}
