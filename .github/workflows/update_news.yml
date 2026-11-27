@@ -1,0 +1,32 @@
+name: Pobierz najnowsze artykuły o Polsce
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Uruchamia się automatycznie co godzinę
+  workflow_dispatch:    # Pozwala też kliknąć "Run workflow" ręcznie w dowolnej chwili
+
+permissions:
+  contents: write       # Pozwala zapisać zaktualizowany plik data.json w repozytorium
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz kod z repozytorium
+        uses: actions/checkout@v4
+
+      - name: Ustaw Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Pobierz artykuły i zaktualizuj data.json
+        run: python scripts/fetch_news.py
+
+      - name: Zapisz zmiany w repozytorium
+        run: |
+          git config --local user.email "bot@jaknaspisza.pl"
+          git config --local user.name "JakNasPisza Bot"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Aktualizacja danych: $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
