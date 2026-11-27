@@ -2,7 +2,7 @@ name: Pobierz najnowsze artykuły o Polsce
 
 on:
   schedule:
-    - cron: '0 * * * *' # Uruchamia się automatycznie co godzinę
+    - cron: '23 * * * *' # Uruchamia się automatycznie co godzinę
   workflow_dispatch:    # Pozwala też kliknąć "Run workflow" ręcznie w dowolnej chwili
 
 permissions:
